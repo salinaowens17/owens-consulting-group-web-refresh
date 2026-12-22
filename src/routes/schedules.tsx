@@ -311,13 +311,15 @@ function SchedulesPage() {
             </p>
             <div className="mt-7 flex flex-wrap gap-4">
               {online && (<a href={online.url}
-                download={online.fileName}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Online Class Registration Form
               </a>)}
               {inPerson && (<a href={inPerson.url}
-                download={inPerson.fileName}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 In-person Class Registration Form
@@ -453,7 +455,6 @@ function ScheduleSection({
               {inPerson && (<a href={inPerson.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                download={inPerson.fileName}
                 className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Registration Form
@@ -551,7 +552,6 @@ function OnlineScheduleSection({
                     href={s.formUrl ?? online?.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    download={s.formUrl ? true : online?.fileName}
                     className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     Registration Form
