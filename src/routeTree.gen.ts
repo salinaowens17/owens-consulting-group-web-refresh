@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CoursesRouteImport } from './routes/courses'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -17,10 +19,21 @@ import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SchedulesRouteImport } from './routes/schedules'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as AuthenticatedBackendRouteImport } from './routes/_authenticated/backend'
+import { Route as ApiPublicRegistrationFormKindRouteImport } from './routes/api/public/registration-form/$kind'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -58,9 +71,21 @@ const TeamRoute = TeamRouteImport.update({
   path: '/team',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBackendRoute = AuthenticatedBackendRouteImport.update({
+  id: '/backend',
+  path: '/backend',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPublicRegistrationFormKindRoute =
+  ApiPublicRegistrationFormKindRouteImport.update({
+    id: '/api/public/registration-form/$kind',
+    path: '/api/public/registration-form/$kind',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/courses': typeof CoursesRoute
   '/faq': typeof FaqRoute
@@ -68,9 +93,12 @@ export interface FileRoutesByFullPath {
   '/schedules': typeof SchedulesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/team': typeof TeamRoute
+  '/backend': typeof AuthenticatedBackendRoute
+  '/api/public/registration-form/$kind': typeof ApiPublicRegistrationFormKindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/courses': typeof CoursesRoute
   '/faq': typeof FaqRoute
@@ -78,10 +106,14 @@ export interface FileRoutesByTo {
   '/schedules': typeof SchedulesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/team': typeof TeamRoute
+  '/backend': typeof AuthenticatedBackendRoute
+  '/api/public/registration-form/$kind': typeof ApiPublicRegistrationFormKindRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/courses': typeof CoursesRoute
   '/faq': typeof FaqRoute
@@ -89,11 +121,14 @@ export interface FileRoutesById {
   '/schedules': typeof SchedulesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/team': typeof TeamRoute
+  '/_authenticated/backend': typeof AuthenticatedBackendRoute
+  '/api/public/registration-form/$kind': typeof ApiPublicRegistrationFormKindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/contact'
     | '/courses'
     | '/faq'
@@ -101,9 +136,12 @@ export interface FileRouteTypes {
     | '/schedules'
     | '/sitemap.xml'
     | '/team'
+    | '/backend'
+    | '/api/public/registration-form/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/contact'
     | '/courses'
     | '/faq'
@@ -111,9 +149,13 @@ export interface FileRouteTypes {
     | '/schedules'
     | '/sitemap.xml'
     | '/team'
+    | '/backend'
+    | '/api/public/registration-form/$kind'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
+    | '/auth'
     | '/contact'
     | '/courses'
     | '/faq'
@@ -121,10 +163,14 @@ export interface FileRouteTypes {
     | '/schedules'
     | '/sitemap.xml'
     | '/team'
+    | '/_authenticated/backend'
+    | '/api/public/registration-form/$kind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   CoursesRoute: typeof CoursesRoute
   FaqRoute: typeof FaqRoute
@@ -132,6 +178,7 @@ export interface RootRouteChildren {
   SchedulesRoute: typeof SchedulesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TeamRoute: typeof TeamRoute
+  ApiPublicRegistrationFormKindRoute: typeof ApiPublicRegistrationFormKindRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +188,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -192,11 +253,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/backend': {
+      id: '/_authenticated/backend'
+      path: '/backend'
+      fullPath: '/backend'
+      preLoaderRoute: typeof AuthenticatedBackendRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/registration-form/$kind': {
+      id: '/api/public/registration-form/$kind'
+      path: '/api/public/registration-form/$kind'
+      fullPath: '/api/public/registration-form/$kind'
+      preLoaderRoute: typeof ApiPublicRegistrationFormKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBackendRoute: typeof AuthenticatedBackendRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBackendRoute: AuthenticatedBackendRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   CoursesRoute: CoursesRoute,
   FaqRoute: FaqRoute,
@@ -204,6 +292,7 @@ const rootRouteChildren: RootRouteChildren = {
   SchedulesRoute: SchedulesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TeamRoute: TeamRoute,
+  ApiPublicRegistrationFormKindRoute: ApiPublicRegistrationFormKindRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2,13 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, Download, FileText, ShieldAlert } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import puffinImage from "@/assets/puffin.jpg";
-import {
-  IN_PERSON_REGISTRATION_PDF,
-  ONLINE_REGISTRATION_PDF,
-} from "@/lib/registration-forms";
+import { formLink } from "@/lib/registration-forms";
+import { getRegistrationForms } from "@/lib/registration-forms.functions";
 
 export const Route = createFileRoute("/resources")({
   staticData: { sitemap: true },
+  loader: () => getRegistrationForms(),
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -64,6 +63,9 @@ const licensingLinks = [
 ];
 
 function ResourcesPage() {
+  const forms = Route.useLoaderData();
+  const online = formLink("online", forms.online);
+  const inPerson = formLink("in_person", forms.inPerson);
   return (
     <SiteShell>
       <section className="border-b border-border bg-surface">
@@ -138,22 +140,20 @@ function ResourcesPage() {
               to enroll in.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a
-                href={ONLINE_REGISTRATION_PDF}
+              {online && (<a href={online.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
               >
                 <Download className="h-4 w-4" /> Online course registration (PDF)
-              </a>
-              <a
-                href={IN_PERSON_REGISTRATION_PDF}
+              </a>)}
+              {inPerson && (<a href={inPerson.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
               >
                 <Download className="h-4 w-4" /> In-person course registration (PDF)
-              </a>
+              </a>)}
             </div>
           </article>
         </div>

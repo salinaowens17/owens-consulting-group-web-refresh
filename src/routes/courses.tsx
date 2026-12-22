@@ -10,15 +10,14 @@ import {
   ShieldPlus,
 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
-import {
-  IN_PERSON_REGISTRATION_PDF,
-  ONLINE_REGISTRATION_PDF,
-} from "@/lib/registration-forms";
+import { formLink } from "@/lib/registration-forms";
+import { getRegistrationForms } from "@/lib/registration-forms.functions";
 import landfillAerial from "@/assets/courses-hero-pier.jpeg";
 import cprBadge from "@/assets/cpr-first-aid-aed-certified.png";
 
 export const Route = createFileRoute("/courses")({
   staticData: { sitemap: true },
+  loader: () => getRegistrationForms(),
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -140,6 +139,9 @@ const services = [
 ];
 
 function CoursesAndServicesPage() {
+  const forms = Route.useLoaderData();
+  const online = formLink("online", forms.online);
+  const inPerson = formLink("in_person", forms.inPerson);
   return (
     <SiteShell>
       <section className="border-b border-border bg-surface">
@@ -156,22 +158,20 @@ function CoursesAndServicesPage() {
               </p>
               <div className="mt-8 flex flex-col gap-3">
                 <div className="flex flex-wrap gap-3">
-                  <a
-                    href={ONLINE_REGISTRATION_PDF}
+                  {online && (<a href={online.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
                   >
                     <Download className="h-4 w-4" /> Online course registration (PDF)
-                  </a>
-                  <a
-                    href={IN_PERSON_REGISTRATION_PDF}
+                  </a>)}
+                  {inPerson && (<a href={inPerson.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
                   >
                     <Download className="h-4 w-4" /> In-person course registration (PDF)
-                  </a>
+                  </a>)}
                 </div>
                 <Link
                   to="/contact"

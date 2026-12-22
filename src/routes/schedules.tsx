@@ -2,13 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Calendar, MapPin, Monitor, Users } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
 import seaTurtleImage from "@/assets/sea-turtle.jpg";
-import {
-  IN_PERSON_REGISTRATION_PDF,
-  ONLINE_REGISTRATION_PDF,
-} from "@/lib/registration-forms";
+import { formLink, type FormLink } from "@/lib/registration-forms";
+import { getRegistrationForms } from "@/lib/registration-forms.functions";
 
 export const Route = createFileRoute("/schedules")({
   staticData: { sitemap: true },
+  loader: () => getRegistrationForms(),
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -288,6 +287,9 @@ const onlineSessions: Session[] = [
 ];
 
 function SchedulesPage() {
+  const forms = Route.useLoaderData();
+  const online = formLink("online", forms.online);
+  const inPerson = formLink("in_person", forms.inPerson);
   return (
     <SiteShell>
       <section className="border-b border-border bg-surface">
@@ -308,20 +310,18 @@ function SchedulesPage() {
               </span>
             </p>
             <div className="mt-7 flex flex-wrap gap-4">
-              <a
-                href={ONLINE_REGISTRATION_PDF}
-                download="10-2026-27_Registration_Form.pdf"
+              {online && (<a href={online.url}
+                download={online.fileName}
                 className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Online Class Registration Form
-              </a>
-              <a
-                href={IN_PERSON_REGISTRATION_PDF}
-                download="2027_In-person_registration_form.pdf"
+              </a>)}
+              {inPerson && (<a href={inPerson.url}
+                download={inPerson.fileName}
                 className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 In-person Class Registration Form
-              </a>
+              </a>)}
             </div>
           </div>
           <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
@@ -334,7 +334,7 @@ function SchedulesPage() {
         </div>
       </section>
 
-      <OnlineScheduleSection sessions={onlineSessions.filter(isUpcoming)} />
+      <OnlineScheduleSection sessions={onlineSessions.filter(isUpcoming)} online={online} />
 
       <div className="border-t border-border" />
 
@@ -344,6 +344,7 @@ function SchedulesPage() {
         title="In-person classes across Texas"
         description="Hands-on instruction at venues in Houston and the Lower Rio Grande Valley."
         sessions={inPersonSessions.filter(isUpcoming)}
+        inPerson={inPerson}
       />
 
       <section className="mx-auto max-w-6xl px-5 py-20 md:px-8">
@@ -385,12 +386,14 @@ function ScheduleSection({
   title,
   description,
   sessions,
+  inPerson,
 }: {
   eyebrow: string;
   icon: React.ReactNode;
   title: string;
   description: string;
   sessions: Session[];
+  inPerson: FormLink | null;
 }) {
   return (
     <section id="in-person" className="mx-auto max-w-6xl px-5 py-20 md:px-8 scroll-mt-24">
@@ -447,15 +450,14 @@ function ScheduleSection({
                 </div>
                 <div className="text-sm text-muted-foreground">{s.duration}</div>
               </div>
-              <a
-                href={IN_PERSON_REGISTRATION_PDF}
+              {inPerson && (<a href={inPerson.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                download
+                download={inPerson.fileName}
                 className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Registration Form
-              </a>
+              </a>)}
             </li>
           ))}
         </ul>
@@ -464,7 +466,13 @@ function ScheduleSection({
   );
 }
 
-function OnlineScheduleSection({ sessions }: { sessions: Session[] }) {
+function OnlineScheduleSection({
+  sessions,
+  online,
+}: {
+  sessions: Session[];
+  online: FormLink | null;
+}) {
   // Group sessions by course, preserving first-seen order
   const groups = sessions.reduce<Record<string, { course: string; code: string; items: Session[] }>>(
     (acc, s) => {
@@ -539,15 +547,15 @@ function OnlineScheduleSection({ sessions }: { sessions: Session[] }) {
                     </div>
                     <div className="text-sm text-muted-foreground">{s.duration}</div>
                   </div>
-                  <a
-                    href={s.formUrl ?? ONLINE_REGISTRATION_PDF}
+                  {(s.formUrl ?? online?.url) && (<a
+                    href={s.formUrl ?? online?.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    download
+                    download={s.formUrl ? true : online?.fileName}
                     className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     Registration Form
-                  </a>
+                  </a>)}
                 </li>
               ))}
             </ul>
